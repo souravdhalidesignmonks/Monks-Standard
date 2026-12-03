@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+/* ---------- Tokens: shadcn-style neutrals + Design Monks purple ---------- */
+:root {
+  --bg: #ffffff; --surface: #fafafa; --muted: #f4f4f5; --muted-2: #ececef; --border: #e4e4e7;
+  --fg: #09090b; --fg-2: #3f3f46; --fg-muted: #71717a;
+  --brand: #7D44F5; --brand-hover: #6c35e6; --brand-50: #f6f1ff; --brand-100: #ece2ff; --brand-fg: #ffffff;
+  --red: #dc2626; --red-bg: #fef2f2; --amber: #d97706; --amber-bg: #fffbeb; --green: #16a34a; --green-bg: #f0fdf4;
+  --ring: 0 0 0 3px rgba(125, 68, 245, .28);
+  --shadow-sm: 0 1px 2px rgba(9, 9, 11, .05);
+  --shadow: 0 1px 3px rgba(9, 9, 11, .06), 0 1px 2px rgba(9, 9, 11, .04);
+  --r: 10px; --r-lg: 14px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+html.figma-dark {
+  --bg: #0b0b0e; --surface: #111115; --muted: #18181d; --muted-2: #202026; --border: #26262d;
+  --fg: #fafafa; --fg-2: #d4d4d8; --fg-muted: #a1a1aa;
+  --brand: #9466ff; --brand-hover: #a47cff; --brand-50: #1d1630; --brand-100: #2a1f47;
+  --red: #f87171; --red-bg: #2a1215; --amber: #fbbf24; --amber-bg: #2a2010; --green: #4ade80; --green-bg: #0f2418;
+  --shadow-sm: none; --shadow: 0 0 0 1px var(--border);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font: 13px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif; color: var(--fg); background: var(--bg); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, select:focus-visible { outline: none; box-shadow: var(--ring); }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Layout ---------- */
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .22s var(--ease), transform .22s var(--ease); }
+.screen.on { opacity: 1; transform: none; pointer-events: auto; }
+.top { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; }
+.logo { width: 32px; height: 32px; border-radius: 9px; background: var(--brand-50); display: grid; place-items: center; flex: none; }
+.logo svg { width: 18px; height: 18px; }
+.top .t { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.top .s { font-size: 12px; color: var(--fg-muted); }
+.top .r { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.pill { font-size: 11px; font-weight: 500; color: var(--fg-muted); background: var(--muted); padding: 2px 8px; border-radius: 99px; }
+.content { flex: 1; overflow-y: auto; padding: 4px 16px 16px; scrollbar-width: thin; }
+.foot { display: flex; gap: 8px; padding: 12px 16px 14px; border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); }
+h2 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.lead { color: var(--fg-muted); font-size: 12px; margin-top: 2px; }
+.label { font-size: 11px; font-weight: 600; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 8px; }
+
+/* ---------- Buttons (shadcn variants) ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r); font-weight: 500; font-size: 13px; transition: background .15s, transform .08s, box-shadow .15s, opacity .15s; white-space: nowrap; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--brand); color: var(--brand-fg); box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.14); }
+.btn-primary:hover { background: var(--brand-hover); }
+.btn-primary:disabled { opacity: .45; cursor: default; transform: none; }
+.btn-outline { border: 1px solid var(--border); background: var(--bg); box-shadow: var(--shadow-sm); }
+.btn-outline:hover { background: var(--muted); }
+.btn-ghost:hover { background: var(--muted); }
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+.btn-icon { width: 32px; padding: 0; }
+.btn-soft { background: var(--brand-50); color: var(--brand); }
+.btn-soft:hover { background: var(--brand-100); }
+.grow { flex: 1; }
+
+/* ---------- Home: inset grouped list ---------- */
+.group { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-sm); overflow: hidden; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; text-align: left; transition: background .15s; position: relative; }
+.opt + .opt::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--border); }
+.opt:hover:not(:disabled) { background: var(--surface); }
+.opt .ic { width: 32px; height: 32px; border-radius: 9px; background: var(--muted); color: var(--fg-2); display: grid; place-items: center; transition: background .15s, color .15s; }
+.opt.sel .ic { background: var(--brand-50); color: var(--brand); }
+.opt .tx { flex: 1; min-width: 0; }
+.opt b { font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.opt small { display: block; color: var(--fg-muted); font-size: 12px; }
+.radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); display: grid; place-items: center; transition: all .18s var(--ease); }
+.radio svg { width: 11px; height: 11px; stroke-width: 3; color: #fff; opacity: 0; transform: scale(.6); transition: all .18s var(--ease); }
+.opt.sel .radio { background: var(--brand); border-color: var(--brand); }
+.opt.sel .radio svg { opacity: 1; transform: none; }
+.opt:disabled { cursor: default; }
+.opt:disabled .tx, .opt:disabled .ic { opacity: .45; }
+.tag { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 99px; letter-spacing: .01em; }
+.tag-brand { background: var(--brand-50); color: var(--brand); }
+.tag-muted { background: var(--muted); color: var(--fg-muted); }
+
+/* segmented control */
+.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--muted); border-radius: 10px; padding: 3px; }
+.seg .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: var(--bg); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 0 0 .5px rgba(0,0,0,.04); transition: transform .25s var(--ease); }
+.seg[data-v="page"] .thumb { transform: translateX(100%); }
+.seg button { position: relative; z-index: 1; height: 30px; font-size: 12px; font-weight: 500; color: var(--fg-muted); transition: color .2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.seg button.sel { color: var(--fg); }
+
+.file { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); margin-top: 18px; }
+.file .ic { color: var(--fg-muted); margin-top: 1px; }
+.file .nm { font-weight: 500; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.file .mt { font-size: 12px; color: var(--fg-muted); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex: none; }
+.dot.warn { background: var(--amber); }
+
+/* ---------- Scanning ---------- */
+.scanwrap { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 8px; }
+.ring { position: relative; width: 104px; height: 104px; }
+.ring svg { width: 104px; height: 104px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 8; }
+.ring .trk { stroke: var(--muted); }
+.ring .val { stroke: var(--brand); stroke-linecap: round; transition: stroke-dashoffset .35s var(--ease); }
+.ring .c { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.scanwrap h2 { margin-top: 18px; }
+.scanwrap .lead { min-height: 18px; text-align: center; }
+.steps { width: 100%; margin-top: 22px; }
+.step { display: flex; align-items: center; gap: 10px; padding: 8px 4px; color: var(--fg-muted); transition: color .2s; }
+.step .st { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border); display: grid; place-items: center; flex: none; transition: all .2s; }
+.step .st svg { width: 12px; height: 12px; stroke-width: 3; opacity: 0; }
+.step.done { color: var(--fg-2); }
+.step.done .st { background: var(--brand); border-color: var(--brand); color: #fff; }
+.step.done .st svg { opacity: 1; }
+.step.active { color: var(--fg); font-weight: 500; }
+.step.active .st { border-color: var(--brand-100); border-top-color: var(--brand); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Results ---------- */
+.hero { display: flex; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.ring.sm, .ring.sm svg { width: 64px; height: 64px; }
+.ring.sm circle { stroke-width: 6; }
+.ring.sm .c { font-size: 15px; }
+.hero .status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+.status.ok { background: var(--green-bg); color: var(--green); }
+.status.no { background: var(--red-bg); color: var(--red); }
+.hero h2 { margin-top: 6px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.stat { text-align: left; padding: 10px 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); transition: border-color .15s, background .15s; }
+.stat:hover { background: var(--muted); }
+.stat.sel { border-color: var(--brand); background: var(--brand-50); }
+.stat .n { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.stat .l { font-size: 11px; color: var(--fg-muted); display: flex; align-items: center; gap: 5px; }
+.stat .l i { width: 6px; height: 6px; border-radius: 50%; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin: 16px 0 8px; }
+.subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.subbar .lead { margin: 0; }
+.chips { display: flex; gap: 2px; padding: 3px; background: var(--muted); border-radius: 10px; width: 100%; }
+.chip { flex: 1; height: 28px; padding: 0 4px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--fg-muted); white-space: nowrap; transition: all .15s; }
+.chip:hover { color: var(--fg); }
+.chip.sel { background: var(--bg); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 0 0 .5px rgba(0,0,0,.04); }
+.chip .c { opacity: .6; margin-left: 2px; }
+.select { position: relative; }
+.select select { appearance: none; height: 26px; padding: 0 24px 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; }
+.select svg { position: absolute; right: 6px; top: 5px; width: 14px; height: 14px; pointer-events: none; color: var(--fg-muted); }
+.glabel { font-size: 11px; font-weight: 600; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 6px; }
+.card { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 6px; background: var(--bg); transition: box-shadow .15s, border-color .15s; }
+.card:hover { box-shadow: var(--shadow); }
+.card .hd { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 11px 12px; border-radius: 12px; }
+.card .si { margin-top: 1px; }
+.card.blocker .si { color: var(--red); } .card.warning .si { color: var(--amber); } .card.note .si { color: var(--brand); } .card.pass .si { color: var(--green); } .card.skip .si { color: var(--fg-muted); }
+.card .tt { font-weight: 600; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.card .ss { color: var(--fg-muted); font-size: 12px; margin-top: 1px; }
+.card .area { font-size: 11px; color: var(--fg-muted); font-weight: 400; }
+.card .chev { margin-left: auto; color: var(--fg-muted); transition: transform .25s var(--ease); margin-top: 1px; }
+.card.open .chev { transform: rotate(180deg); }
+.card .bdw { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s var(--ease); }
+.card.open .bdw { grid-template-rows: 1fr; }
+.card .bd { overflow: hidden; }
+.card .bdi { margin: 0 12px 12px 38px; border-top: 1px solid var(--border); padding-top: 6px; }
+.row { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; }
+.row + .row { border-top: 1px dashed var(--border); }
+.row .tx { flex: 1; min-width: 0; word-break: break-word; color: var(--fg-2); font-size: 12.5px; }
+.row .dt { color: var(--fg-muted); font-size: 11.5px; margin-top: 1px; }
+.row .acts { display: flex; gap: 4px; flex: none; }
+.go { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--fg-muted); }
+.go:hover { background: var(--muted); color: var(--brand); }
+.go svg { width: 14px; height: 14px; }
+.info { font-size: 11.5px; color: var(--fg-muted); background: var(--surface); border-radius: 8px; padding: 8px 10px; margin-top: 8px; display: flex; gap: 6px; }
+.info svg { width: 14px; height: 14px; margin-top: 1px; }
+.cacts { display: flex; gap: 6px; margin-top: 10px; }
+.empty { text-align: center; color: var(--fg-muted); padding: 40px 0; }
+.empty svg { width: 28px; height: 28px; color: var(--green); margin-bottom: 8px; }
+
+/* toast (sonner-like) */
+.toast { position: fixed; left: 50%; bottom: 76px; transform: translate(-50%, 10px); background: var(--fg); color: var(--bg); padding: 9px 14px; border-radius: 99px; font-size: 12px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.18); opacity: 0; transition: all .25s var(--ease); pointer-events: none; white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<!-- Lucide icons (MIT) + Design Monks mark -->
+<svg style="display:none">
+  <symbol id="dm" viewBox="0 0 49 49"><path fill="#7D44F5" d="M46.5833 14.3255C45.4181 11.5068 43.7066 8.94922 41.5503 6.79773C39.3988 4.64141 36.8363 2.92989 34.0225 1.7647C31.2086 0.599515 28.1917 0 25.141 0H22.3174C16.3948 0 10.7236 2.34971 6.53665 6.53665C2.34971 10.7188 0 16.3948 0 22.3126V45.9886C0 46.6123 0.25141 47.2118 0.691376 47.6566C1.13618 48.0966 1.73569 48.348 2.35938 48.348H26.0354C28.9653 48.348 31.8662 47.7678 34.5737 46.6462C37.2811 45.5245 39.7421 43.8855 41.8114 41.8114C43.8855 39.7372 45.5293 37.2811 46.651 34.5737C47.7727 31.8662 48.348 28.9605 48.348 26.0306V23.207C48.348 20.1563 47.7485 17.1394 46.5833 14.3255ZM36.4641 30.4351C32.9347 33.5293 28.6849 35.1635 24.1788 35.1635C19.6728 35.1635 15.4133 33.5293 11.8839 30.4351C10.8783 29.56 10.7768 28.0322 11.6567 27.0265C12.5366 26.0209 14.0644 25.9194 15.0701 26.7993C17.705 29.1103 20.8525 30.3287 24.1788 30.3287C27.5052 30.3287 30.643 29.1103 33.2779 26.7993C34.2836 25.9194 35.8114 26.0209 36.6913 27.0265C37.5712 28.0322 37.4697 29.56 36.4641 30.4351Z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="web" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></symbol>
+  <symbol id="mobile" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="page" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></symbol>
+</svg>
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="top">
+    <div class="logo"><svg><use href="#dm"/></svg></div>
+    <div><div class="t">Standard Checker</div><div class="s">Design Monks</div></div>
+    <div class="r"><span class="pill" id="ver">v1.0</span></div>
+  </div>
+  <div class="content">
+    <h2>What are you checking?</h2>
+    <p class="lead">Pick the template this file was made from.</p>
+    <div class="group" id="cats" style="margin-top:12px"></div>
+    <div class="label">Scan</div>
+    <div class="seg" id="seg" data-v="file"><span class="thumb"></span>
+      <button class="sel" data-scope="file"><svg class="i" style="width:14px;height:14px"><use href="#layers"/></svg>Whole file</button>
+      <button data-scope="page"><svg class="i" style="width:14px;height:14px"><use href="#page"/></svg>This page only</button>
+    </div>
+    <div class="file" id="fileCard"><svg class="i ic"><use href="#file"/></svg><div style="min-width:0"><div class="nm" id="fileName">—</div><div class="mt" id="fileMeta"></div></div></div>
+  </div>
+  <div class="foot"><button class="btn btn-primary grow" id="startBtn" disabled>Run check</button></div>
+</section>
+
+<!-- SCANNING -->
+<section class="screen" id="scan">
+  <div class="top">
+    <div class="logo"><svg><use href="#dm"/></svg></div>
+    <div><div class="t">Standard Checker</div><div class="s" id="scanSub">Checking</div></div>
+  </div>
+  <div class="content" style="padding-top:0">
+    <div class="scanwrap">
+      <div class="ring"><svg viewBox="0 0 104 104"><circle class="trk" cx="52" cy="52" r="44"/><circle class="val" id="ringVal" cx="52" cy="52" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg><div class="c num" id="pct">0%</div></div>
+      <h2>Checking your file</h2>
+      <p class="lead" id="progLbl">Getting ready…</p>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn btn-outline grow" id="cancelBtn">Cancel</button></div>
+</section>
+
+<!-- RESULTS -->
+<section class="screen" id="res">
+  <div class="top">
+    <button class="btn btn-ghost btn-icon btn-sm" id="backBtn" title="New scan" aria-label="New scan"><svg class="i"><use href="#back"/></svg></button>
+    <div><div class="t">Results</div><div class="s" id="resSub"></div></div>
+    <div class="r"><button class="btn btn-ghost btn-sm" id="rescanBtn"><svg class="i" style="width:14px;height:14px"><use href="#redo"/></svg>Rescan</button></div>
+  </div>
+  <div class="content">
+    <div class="hero">
+      <div class="ring sm"><svg viewBox="0 0 64 64"><circle class="trk" cx="32" cy="32" r="26"/><circle class="val" id="scoreRing" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"/></svg><div class="c num" id="scorePct">0%</div></div>
+      <div style="min-width:0"><span class="status" id="status"></span><h2 class="num" id="scoreTxt"></h2><p class="lead" id="scoreSub"></p></div>
+    </div>
+    <div class="stats">
+      <button class="stat" data-f="blocker"><div class="n num" id="nB" style="color:var(--red)">0</div><div class="l"><i style="background:var(--red)"></i>Blockers</div></button>
+      <button class="stat" data-f="warning"><div class="n num" id="nW" style="color:var(--amber)">0</div><div class="l"><i style="background:var(--amber)"></i>Warnings</div></button>
+      <button class="stat" data-f="pass"><div class="n num" id="nP" style="color:var(--green)">0</div><div class="l"><i style="background:var(--green)"></i>Passed</div></button>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="subbar"><span class="lead" id="showing"></span><div class="select"><select id="secSel"><option value="">All areas</option></select><svg class="i"><use href="#chev"/></svg></div></div>
+    <div id="list"></div>
+  </div>
+  <div class="foot"><button class="btn btn-primary grow" id="reportBtn"><svg class="i"><use href="#doc"/></svg>Create report page</button></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var S = { cats: [], cat: null, scope: "file", detected: null, results: [], meta: null, filter: "all", sec: "", open: {}, steps: [] };
+var $ = function (id) { return document.getElementById(id); };
+function send(m) { parent.postMessage({ pluginMessage: m }, "*"); }
+function show(id) { ["home", "scan", "res"].forEach(function (s) { $(s).classList.toggle("on", s === id); }); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function ico(id, cls) { return '<svg class="i ' + (cls || "") + '"><use href="#' + id + '"/></svg>'; }
+function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("on"); }, 2600); }
+function setRing(el, pct, circ) { el.style.strokeDashoffset = String(circ * (1 - Math.max(0, Math.min(1, pct)))); }
+
+/* ---------- Home ---------- */
+var CAT_ICON = { website: "globe", web: "web", mobile: "mobile" };
+var CAT_SUB = { website: "Marketing and content sites", web: "Dashboards, SaaS and web apps", mobile: "iOS and Android apps" };
+function renderCats() {
+  $("cats").innerHTML = S.cats.map(function (c) {
+    var badge = c.disabled ? '<span class="tag tag-muted">Soon</span>' : (S.detected === c.id ? '<span class="tag tag-brand">Detected</span>' : "");
+    return '<button class="opt' + (S.cat === c.id ? " sel" : "") + '" data-cat="' + c.id + '"' + (c.disabled ? " disabled" : "") + '>' +
+      '<span class="ic">' + ico(c.disabled ? "lock" : (CAT_ICON[c.id] || "file")) + '</span>' +
+      '<span class="tx"><b>' + esc(c.label) + badge + '</b><small>' + (c.disabled ? "Coming later" : (CAT_SUB[c.id] || "")) + '</small></span>' +
+      (c.disabled ? "" : '<span class="radio">' + ico("check") + '</span>') + "</button>";
+  }).join("");
+  $("startBtn").disabled = !S.cat;
+}
+
+/* ---------- Scanning ---------- */
+var ALL_STEPS = ["File setup", "Pages", "Index", "Ready for Dev", "Foundations", "Components", "Mobile only"];
+function renderSteps(active) {
+  var idx = S.steps.indexOf(active);
+  $("steps").innerHTML = S.steps.map(function (s, i) {
+    var cls = idx < 0 ? "" : (i < idx ? "done" : (i === idx ? "active" : ""));
+    return '<div class="step ' + cls + '"><span class="st">' + ico("check") + "</span>" + esc(s) + "</div>";
+  }).join("");
+}
+function start() {
+  if (!S.cat) return;
+  S.steps = ALL_STEPS.filter(function (s) { return s !== "Mobile only" || S.cat === "mobile"; });
+  if (S.scope === "page") S.steps = ["This page"];
+  setRing($("ringVal"), 0, 276.46); $("pct").textContent = "0%"; $("progLbl").textContent = "Getting ready…";
+  $("scanSub").textContent = labelOf(S.cat) + " · " + (S.scope === "page" ? "This page" : "Whole file");
+  renderSteps(S.steps[0]); show("scan");
+  send({ type: "start", category: S.cat, scope: S.scope });
+}
+function labelOf(id) { var c = S.cats.filter(function (x) { return x.id === id; })[0]; return c ? c.label : id; }
+
+/* ---------- Results ---------- */
+function bucket(r) { return r.status === "pass" ? "pass" : r.status === "note" ? "note" : r.status === "skip" ? "skip" : r.level; }
+var ICON = { blocker: "x-circle", warning: "alert", note: "info", pass: "ok", skip: "minus" };
+function counts() {
+  var c = { all: S.results.length, blocker: 0, warning: 0, note: 0, pass: 0, skip: 0 };
+  S.results.forEach(function (r) { c[bucket(r)]++; });
+  return c;
+}
+function renderSummary() {
+  var c = counts(), total = c.blocker + c.warning + c.pass, pct = total ? c.pass / total : 0;
+  setRing($("scoreRing"), pct, 163.36); $("scorePct").textContent = Math.round(pct * 100) + "%";
+  var st = $("status"); st.className = "status " + (c.blocker ? "no" : "ok"); st.innerHTML = ico(c.blocker ? "x-circle" : "ok") + (c.blocker ? "Not ready yet" : "Ready for handoff");
+  st.querySelector("svg").style.cssText = "width:12px;height:12px";
+  $("scoreTxt").textContent = c.pass + " of " + total + " checks passed";
+  $("scoreSub").textContent = S.meta.category + " · " + S.meta.taskId + (S.meta.scope === "page" ? " · This page" : "");
+  $("resSub").textContent = S.meta.category + (S.meta.scope === "page" ? " · This page" : " · Whole file");
+  $("nB").textContent = c.blocker; $("nW").textContent = c.warning; $("nP").textContent = c.pass;
+  var chips = [["all", "All"], ["blocker", "Blockers"], ["warning", "Warnings"], ["note", "Notes"], ["pass", "Passed"]];
+  $("chips").innerHTML = chips.map(function (x) { return '<button class="chip' + (S.filter === x[0] ? " sel" : "") + '" data-f="' + x[0] + '">' + x[1] + '<span class="c num"> ' + c[x[0]] + "</span></button>"; }).join("");
+  document.querySelectorAll(".stat").forEach(function (b) { b.classList.toggle("sel", b.dataset.f === S.filter); });
+}
+function renderList() {
+  var order = [["blocker", "Blockers"], ["warning", "Warnings"], ["note", "Notes"], ["skip", "Couldn't check"], ["pass", "Passed"]];
+  var html = "";
+  order.forEach(function (o) {
+    if (S.filter !== "all" && S.filter !== o[0]) return;
+    var list = S.results.filter(function (r) { return bucket(r) === o[0] && (!S.sec || r.section === S.sec); });
+    if (!list.length) return;
+    html += '<div class="glabel">' + o[1] + ' <span class="num">· ' + list.length + "</span></div>";
+    list.forEach(function (r) {
+      html += '<div class="card ' + o[0] + (S.open[r.id] ? " open" : "") + '" data-id="' + r.id + '">' +
+        '<button class="hd" aria-expanded="' + (S.open[r.id] ? "true" : "false") + '">' + ico(ICON[o[0]], "si") +
+        '<span style="min-width:0;flex:1"><span class="tt">' + esc(r.title) + ' <span class="area">· ' + esc(r.section) + '</span></span><span class="ss" style="display:block">' + esc(r.summary) + "</span></span>" +
+        ico("chev", "chev") + "</button>" +
+        '<div class="bdw"><div class="bd"><div class="bdi">';
+      r.items.forEach(function (it, i) {
+        html += '<div class="row"><div class="tx">' + esc(it.label) + (it.detail ? '<div class="dt">' + esc(it.detail) + "</div>" : "") + '</div><div class="acts">';
+        if (it.fix) html += '<button class="btn btn-soft btn-sm" data-fix="' + r.id + '" data-i="' + i + '">' + ico("wand") + esc(it.fix.label || "Fix") + "</button>";
+        if (it.nodeId) html += '<button class="go" data-jump="' + it.nodeId + '" title="Show in canvas" aria-label="Show in canvas">' + ico("go") + "</button>";
+        html += "</div></div>";
+      });
+      if (!r.items.length) html += '<div class="row"><div class="tx" style="color:var(--fg-muted)">' + (o[0] === "pass" ? "Nothing to fix." : "No details.") + "</div></div>";
+      if (r.info) html += '<div class="info">' + ico("info") + "<span>" + esc(r.info) + "</span></div>";
+      html += '<div class="cacts"><button class="btn btn-outline btn-sm" data-recheck="' + r.id + '">' + ico("redo") + "Re-check</button>" +
+        (r.fixAll ? '<button class="btn btn-soft btn-sm" data-fixall="' + r.id + '">' + ico("wand") + "Fix all</button>" : "") + "</div>";
+      html += "</div></div></div></div>";
+    });
+  });
+  var shownN = S.results.filter(function (r) { return (S.filter === "all" || bucket(r) === S.filter) && (!S.sec || r.section === S.sec); }).length;
+  $("showing").textContent = "Showing " + shownN + " of " + S.results.length + " checks";
+  $("list").innerHTML = html || '<div class="empty">' + ico("ok") + "<div>Nothing here.</div></div>";
+  document.querySelectorAll(".card .hd svg.i, .row svg.i, .cacts svg.i").forEach(function (s) { if (!s.classList.contains("si") && !s.classList.contains("chev")) s.style.cssText = "width:13px;height:13px"; });
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.cat) { S.cat = b.dataset.cat; renderCats(); }
+  else if (b.dataset.scope) { S.scope = b.dataset.scope; $("seg").dataset.v = S.scope; document.querySelectorAll("[data-scope]").forEach(function (x) { x.classList.toggle("sel", x === b); }); }
+  else if (b.dataset.f) { S.filter = (S.filter === b.dataset.f && b.classList.contains("stat")) ? "all" : b.dataset.f; renderSummary(); renderList(); }
+  else if (b.dataset.jump) send({ type: "jump", id: b.dataset.jump });
+  else if (b.dataset.fix) send({ type: "fix", checkId: b.dataset.fix, index: Number(b.dataset.i) });
+  else if (b.dataset.fixall) send({ type: "fixAll", checkId: b.dataset.fixall });
+  else if (b.dataset.recheck) { toast("Re-checking…"); send({ type: "recheck", checkId: b.dataset.recheck }); }
+  else if (b.classList.contains("hd")) { var c = b.parentNode; c.classList.toggle("open"); S.open[c.dataset.id] = c.classList.contains("open"); b.setAttribute("aria-expanded", S.open[c.dataset.id] ? "true" : "false"); }
+});
+$("startBtn").onclick = start;
+$("rescanBtn").onclick = start;
+$("cancelBtn").onclick = function () { send({ type: "cancel" }); $("progLbl").textContent = "Stopping…"; };
+$("backBtn").onclick = function () { show("home"); };
+$("reportBtn").onclick = function () { toast("Building report page…"); send({ type: "report" }); };
+$("secSel").onchange = function () { S.sec = this.value; renderList(); };
+document.addEventListener("keydown", function (e) { if (e.key === "Enter" && $("home").classList.contains("on") && S.cat) start(); });
+
+/* ---------- Messages from the plugin ---------- */
+onmessage = function (e) {
+  var m = e.data.pluginMessage; if (!m) return;
+  if (m.type === "init") {
+    S.cats = m.categories; S.detected = m.detected; S.cat = m.detected;
+    $("ver").textContent = "v" + m.version;
+    $("fileName").textContent = m.fileName || "Untitled";
+    $("fileMeta").innerHTML = m.coverType ? '<span class="dot"></span>Cover type: ' + esc(m.coverType) : '<span class="dot warn"></span>Cover type not set';
+    renderCats();
+  } else if (m.type === "progress") {
+    var p = m.done / Math.max(1, m.total);
+    setRing($("ringVal"), p, 276.46); $("pct").textContent = Math.round(p * 100) + "%"; $("progLbl").textContent = m.label;
+    if (S.scope !== "page") renderSteps(m.section);
+  } else if (m.type === "results") {
+    S.results = m.results; S.meta = m.meta;
+    var cur = S.sec;
+    $("secSel").innerHTML = '<option value="">All areas</option>' + m.sections.filter(function (s) { return S.results.some(function (r) { return r.section === s; }); }).map(function (s) { return "<option" + (s === cur ? " selected" : "") + ">" + esc(s) + "</option>"; }).join("");
+    if (m.keepOpen) S.open[m.keepOpen] = true;
+    if ($("scan").classList.contains("on")) { setRing($("ringVal"), 1, 276.46); $("pct").textContent = "100%"; }
+    renderSummary(); renderList();
+    setTimeout(function () { show("res"); }, $("scan").classList.contains("on") ? 250 : 0);
+  } else if (m.type === "cancelled") { show("home"); toast("Scan cancelled"); }
+  else if (m.type === "error") { toast("Something went wrong: " + m.message); if ($("scan").classList.contains("on")) show("home"); }
+  else if (m.type === "toast") toast(m.text);
+};
+</script>
+</body>
+</html>
